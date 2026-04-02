@@ -32,80 +32,94 @@ class PassengerBogie extends Bogie {
     }
 }
 
-// Train class with HashSet for uniqueness
+// Train class using LinkedList + HashSet
 class Train {
     String trainName;
-    ArrayList<Bogie> bogies;
-    HashSet<String> bogieIds; // NEW: to track unique IDs
+    LinkedList<Bogie> bogies;   // maintains order
+    HashSet<String> bogieIds;   // ensures uniqueness
 
     Train(String trainName) {
         this.trainName = trainName;
-        bogies = new ArrayList<>();
+        bogies = new LinkedList<>();
         bogieIds = new HashSet<>();
     }
 
-    // Add Passenger Bogie with uniqueness check
+    // Add bogie at end (default)
     void addPassengerBogie(PassengerBogie bogie) {
         if (bogieIds.contains(bogie.getId())) {
-            System.out.println("Duplicate Bogie ID not allowed: " + bogie.getId());
+            System.out.println("Duplicate ID not allowed: " + bogie.getId());
             return;
         }
 
         bogies.add(bogie);
         bogieIds.add(bogie.getId());
-        System.out.println("Bogie added: " + bogie.getId());
+        System.out.println("Bogie added at end: " + bogie.getId());
     }
 
-    // Remove Bogie
+    // Add bogie at specific position
+    void addBogieAtPosition(PassengerBogie bogie, int position) {
+        if (bogieIds.contains(bogie.getId())) {
+            System.out.println("Duplicate ID not allowed: " + bogie.getId());
+            return;
+        }
+
+        if (position < 0 || position > bogies.size()) {
+            System.out.println("Invalid position!");
+            return;
+        }
+
+        bogies.add(position, bogie);
+        bogieIds.add(bogie.getId());
+        System.out.println("Bogie added at position " + position + ": " + bogie.getId());
+    }
+
+    // Remove bogie
     void removeBogie(String id) {
         Iterator<Bogie> iterator = bogies.iterator();
-        boolean found = false;
 
         while (iterator.hasNext()) {
             Bogie b = iterator.next();
             if (b.getId().equals(id)) {
                 iterator.remove();
-                bogieIds.remove(id); // IMPORTANT: remove from set also
+                bogieIds.remove(id);
                 System.out.println("Bogie removed: " + id);
-                found = true;
-                break;
+                return;
             }
         }
 
-        if (!found) {
-            System.out.println("Bogie not found: " + id);
-        }
+        System.out.println("Bogie not found: " + id);
     }
 
-    // Display summary
-    void displaySummary() {
-        System.out.println("\nTrain Name: " + trainName);
-        System.out.println("Total Bogies: " + bogies.size());
+    // Display ordered consist
+    void displayConsist() {
+        System.out.println("\nTrain: " + trainName);
+        System.out.println("Ordered Bogie Sequence:");
 
         for (Bogie b : bogies) {
-            System.out.println(b.getDetails());
+            System.out.print(b.getId() + " -> ");
         }
+        System.out.println("END");
     }
 }
 
-// Main class
+// Main
 public class Main {
     public static void main(String[] args) {
         Train train = new Train("Express Line");
 
-        // Adding bogies
         train.addPassengerBogie(new PassengerBogie("BG101", "Sleeper", 72));
         train.addPassengerBogie(new PassengerBogie("BG102", "AC Chair", 50));
 
-        // Attempt duplicate
-        train.addPassengerBogie(new PassengerBogie("BG101", "First Class", 30));
+        // Insert at position
+        train.addBogieAtPosition(new PassengerBogie("BG103", "First Class", 30), 1);
 
-        train.displaySummary();
+        // Duplicate test
+        train.addPassengerBogie(new PassengerBogie("BG101", "Sleeper", 72));
 
-        // Remove and re-add test
-        train.removeBogie("BG101");
-        train.addPassengerBogie(new PassengerBogie("BG101", "First Class", 30));
+        train.displayConsist();
 
-        train.displaySummary();
+        // Remove
+        train.removeBogie("BG102");
+        train.displayConsist();
     }
 }
