@@ -12,7 +12,6 @@ abstract class Bogie {
         return id;
     }
 
-    // IMPORTANT: define equality based on ID
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -31,34 +30,39 @@ abstract class Bogie {
 
 // Passenger Bogie
 class PassengerBogie extends Bogie {
-    String type;
     int capacity;
 
-    PassengerBogie(String id, String type, int capacity) {
+    PassengerBogie(String id, int capacity) {
         super(id);
-        this.type = type;
         this.capacity = capacity;
     }
 
     @Override
     String getDetails() {
-        return "Passenger Bogie [ID=" + id + ", Type=" + type + ", Capacity=" + capacity + "]";
+        return "Passenger Bogie [ID=" + id + ", Capacity=" + capacity + "]";
+    }
+
+    int getCapacity() {
+        return capacity;
     }
 }
 
-// Train class using LinkedHashSet
+// Train class
 class Train {
     String trainName;
-    LinkedHashSet<Bogie> bogies; // preserves order + uniqueness
+    LinkedHashSet<Bogie> bogies;              // order + uniqueness
+    HashMap<String, Integer> capacityMap;     // ID → capacity
 
     Train(String trainName) {
         this.trainName = trainName;
         bogies = new LinkedHashSet<>();
+        capacityMap = new HashMap<>();
     }
 
-    // Add bogie
+    // Add passenger bogie
     void addPassengerBogie(PassengerBogie bogie) {
         if (bogies.add(bogie)) {
+            capacityMap.put(bogie.getId(), bogie.getCapacity());
             System.out.println("Bogie added: " + bogie.getId());
         } else {
             System.out.println("Duplicate ID not allowed: " + bogie.getId());
@@ -73,6 +77,7 @@ class Train {
             Bogie b = iterator.next();
             if (b.getId().equals(id)) {
                 iterator.remove();
+                capacityMap.remove(id); // remove from map also
                 System.out.println("Bogie removed: " + id);
                 return;
             }
@@ -81,33 +86,54 @@ class Train {
         System.out.println("Bogie not found: " + id);
     }
 
-    // Display consist in order
+    // Get capacity of a specific bogie
+    void getBogieCapacity(String id) {
+        if (capacityMap.containsKey(id)) {
+            System.out.println("Capacity of " + id + " = " + capacityMap.get(id));
+        } else {
+            System.out.println("Bogie not found: " + id);
+        }
+    }
+
+    // Total capacity
+    void getTotalCapacity() {
+        int total = 0;
+        for (int cap : capacityMap.values()) {
+            total += cap;
+        }
+        System.out.println("Total Train Capacity: " + total);
+    }
+
+    // Display consist
     void displayConsist() {
         System.out.println("\nTrain: " + trainName);
-        System.out.println("Bogie Sequence:");
-
         for (Bogie b : bogies) {
-            System.out.print(b.getId() + " -> ");
+            System.out.println(b.getDetails());
         }
-        System.out.println("END");
     }
 }
 
-// Main class
+// Main
 public class Main {
     public static void main(String[] args) {
         Train train = new Train("Express Line");
 
-        train.addPassengerBogie(new PassengerBogie("BG101", "Sleeper", 72));
-        train.addPassengerBogie(new PassengerBogie("BG102", "AC Chair", 50));
+        train.addPassengerBogie(new PassengerBogie("BG101", 72));
+        train.addPassengerBogie(new PassengerBogie("BG102", 50));
 
         // Duplicate test
-        train.addPassengerBogie(new PassengerBogie("BG101", "First Class", 30));
+        train.addPassengerBogie(new PassengerBogie("BG101", 30));
 
         train.displayConsist();
+
+        // Capacity lookup
+        train.getBogieCapacity("BG101");
+
+        // Total capacity
+        train.getTotalCapacity();
 
         // Remove
         train.removeBogie("BG102");
-        train.displayConsist();
+        train.getTotalCapacity();
     }
 }
